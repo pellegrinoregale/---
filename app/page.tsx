@@ -1,284 +1,250 @@
-import EventCard from "@/components/EventCard";
-import FeedbackForm from "@/components/FeedbackForm";
-import Navbar from "@/components/Navbar";
+"use client";
 
-const events = [
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import {
+  BookOpen,
+  HandHeart,
+  Heart,
+  Mic2,
+  PawPrint,
+  Sparkles,
+  Store,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+
+type RevealProps = {
+  id?: string;
+  className?: string;
+  children: React.ReactNode;
+};
+
+function RevealSection({ id, className = "", children }: RevealProps) {
+  const ref = useRef<HTMLElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            observer.disconnect();
+          }
+        });
+      },
+      { threshold: 0.18 },
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section
+      id={id}
+      ref={ref}
+      className={`py-16 transition-all duration-700 ${
+        visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+      } ${className}`}
+    >
+      {children}
+    </section>
+  );
+}
+
+const missionCards = [
   {
-    title: "Зимний фестиваль на площади",
-    date: "15 марта, 18:00",
-    location: "Центральная площадь",
-    image:
-      "https://images.unsplash.com/photo-1540039155733-5bb30b53aa88?w=800&q=80",
+    title: "Объединяем",
+    text: "Создаём пространство, где люди находят друзей, единомышленников и сообщества по интересам",
+    Icon: Users,
   },
   {
-    title: "Выставка местных художников",
-    date: "22 марта — 5 апреля",
-    location: "ДК «Родина»",
-    image:
-      "https://images.unsplash.com/photo-1531243269054-5eab89f3413d?w=800&q=80",
+    title: "Помогаем",
+    text: "Соединяем тех, кому нужна помощь, с теми, кто готов её оказать. Волонтёры, фонды, просто добрые соседи",
+    Icon: Heart,
   },
   {
-    title: "Субботник «Чистый город»",
-    date: "29 марта, 10:00",
-    location: "Сбор у парка",
-    image:
-      "https://images.unsplash.com/photo-1618477388954-7852f32655ec?w=800&q=80",
+    title: "Развиваем",
+    text: "Поддерживаем местных мастеров, предпринимателей и творческих людей. Всё лучшее в городе — в одном месте",
+    Icon: TrendingUp,
+  },
+  {
+    title: "Вдохновляем",
+    text: "Рассказываем истории жителей, сохраняем память о городе и создаём поводы гордиться Чернушкой",
+    Icon: Sparkles,
   },
 ];
 
-const communities = [
+const platformLinks = [
   {
-    title: "Театральная студия",
-    desc: "Постановки, импровизация и сцена для начинающих.",
-    tag: "Творчество",
+    title: "Помощь рядом",
+    href: "/help",
+    description: "Поддержка пожилых, волонтёрство, благотворительные фонды",
+    Icon: HandHeart,
   },
   {
-    title: "Спортивный клуб «Старт»",
-    desc: "Лёгкая атлетика и командные игры по выходным.",
-    tag: "Спорт",
+    title: "Клубы по интересам",
+    href: "/clubs",
+    description: "Найди единомышленников или создай свой клуб",
+    Icon: Users,
   },
   {
-    title: "Клуб настольных игр",
-    desc: "Встречи по вечерам: стратегии, ролевки, турниры.",
-    tag: "Досуг",
+    title: "Ярмарка мастеров",
+    href: "/fair",
+    description: "Товары и услуги местных умельцев",
+    Icon: Store,
   },
+  {
+    title: "Эхо-истории",
+    href: "/stories",
+    description: "Краеведение, архив, истории жителей",
+    Icon: BookOpen,
+  },
+  {
+    title: "Помощь животным",
+    href: "/animals",
+    description: "Сборы для приютов, найти/отдать животное",
+    Icon: PawPrint,
+  },
+  {
+    title: "Голос города",
+    href: "/voice",
+    description: "Опросы, инициативы, рейтинг доверия",
+    Icon: Mic2,
+  },
+];
+
+const eventCards = [
+  { title: "Фестиваль дворов", date: "1 апреля, 17:00", place: "Центральная площадь" },
+  { title: "Ярмарка мастеров", date: "3 апреля, 12:00", place: "Городской сквер" },
+  { title: "Семейный квест", date: "5 апреля, 11:00", place: "Парк Победы" },
 ];
 
 export default function HomePage() {
   return (
-    <>
-      <Navbar />
-
-      <header
-        className="border-b border-stone-200/70 bg-gradient-to-r from-white to-stone-50/90 px-4 py-5 md:px-6"
-        aria-label="Эхо-Чернушки"
-      >
-        <div className="mx-auto max-w-6xl md:flex md:items-center md:justify-between md:gap-4">
-          <p className="text-xl font-bold tracking-tight text-primary md:text-2xl">
-            Эхо-Чернушки
-          </p>
-          <p className="mt-1 text-sm text-stone-600 md:mt-0 md:text-right">
-            Городская платформа для жителей
-          </p>
-        </div>
-      </header>
-
-      <section
-        className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-emerald-900 px-4 py-20 text-white md:py-28"
-        aria-labelledby="hero-title"
-      >
-        <div
-          className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-accent/25 blur-3xl"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute -left-16 bottom-0 h-64 w-64 rounded-full bg-white/10 blur-3xl"
-          aria-hidden
-        />
-        <div className="relative mx-auto max-w-6xl md:px-6">
-          <p className="mb-3 text-sm font-medium uppercase tracking-widest text-white/70">
-            Городская платформа
-          </p>
-          <h1
-            id="hero-title"
-            className="max-w-3xl text-balance text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl"
-          >
-            Голос твоего города
+    <main>
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-emerald-900 py-16 text-white md:py-24">
+        <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-accent/30 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+        <div className="mx-auto max-w-7xl px-4">
+          <h1 className="max-w-4xl text-4xl font-bold leading-tight md:text-6xl">
+            Эхо Чернушки — голос твоего города
           </h1>
-          <p className="mt-6 max-w-2xl text-lg text-white/85 md:text-xl">
-            Афиша событий, активные сообщества и прямой канал обратной связи —
-            всё для жителей Чернушек в одном месте.
+          <p className="mt-5 max-w-3xl text-lg text-white/90 md:text-xl">
+            Платформа, где жители помогают друг другу, делятся талантами, создают сообщества и меняют город к лучшему
           </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <a
-              href="#afisha"
-              className="inline-flex items-center justify-center rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-stone-900 shadow-lg transition-all hover:bg-accent/90 hover:shadow-xl"
+          <p className="mt-6 max-w-3xl text-white/85">
+            Мы верим, что настоящая сила города — в его людях. Здесь вы можете найти единомышленников, получить помощь,
+            предложить свою идею или просто узнать, чем живёт Чернушка. Эхо Чернушки — это место, где каждый голос важен.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link
+              href="/help"
+              className="rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-stone-900 shadow-lg transition hover:bg-accent/90"
             >
-              Смотреть афишу
-            </a>
+              Присоединиться
+            </Link>
             <a
-              href="#feedback"
-              className="inline-flex items-center justify-center rounded-xl border-2 border-white/40 bg-white/10 px-6 py-3.5 text-sm font-semibold backdrop-blur-sm transition-all hover:bg-white/20"
+              href="#about"
+              className="rounded-xl border border-white/50 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
             >
-              Написать обращение
+              Узнать больше
             </a>
           </div>
         </div>
       </section>
 
-      <main>
-        <section
-          id="afisha"
-          className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 md:px-6 md:py-20"
-          aria-labelledby="afisha-title"
-        >
-          <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div>
-              <h2
-                id="afisha-title"
-                className="text-3xl font-bold tracking-tight text-stone-900 md:text-4xl"
-              >
-                Афиша
-              </h2>
-              <p className="mt-2 max-w-xl text-stone-600">
-                Ближайшие мероприятия — заглушки для демонстрации раздела.
-              </p>
-            </div>
-          </div>
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {events.map((ev) => (
-              <EventCard key={ev.title} {...ev} />
+      <RevealSection id="about">
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="text-3xl font-bold tracking-tight text-stone-900">Что такое Эхо Чернушки?</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {missionCards.map(({ title, text, Icon }) => (
+              <article key={title} className="rounded-2xl bg-white p-5 shadow-card transition hover:-translate-y-1 hover:shadow-card-hover">
+                <div className="inline-flex rounded-xl bg-primary/10 p-2.5 text-primary">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-stone-900">{title}</h3>
+                <p className="mt-2 text-sm text-stone-600">{text}</p>
+              </article>
             ))}
           </div>
-        </section>
-
-        <section
-          id="communities"
-          className="border-y border-stone-200/80 bg-white py-16 md:py-20"
-          aria-labelledby="communities-title"
-        >
-          <div className="mx-auto max-w-6xl px-4 md:px-6">
-            <h2
-              id="communities-title"
-              className="text-3xl font-bold tracking-tight text-stone-900 md:text-4xl"
-            >
-              Сообщества
-            </h2>
-            <p className="mt-2 max-w-xl text-stone-600">
-              Кружки и секции — присоединяйтесь к городским инициативам.
-            </p>
-            <ul className="mt-10 grid gap-6 md:grid-cols-3">
-              {communities.map((c) => (
-                <li key={c.title}>
-                  <article className="group h-full rounded-2xl border border-stone-100 bg-stone-50/80 p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:bg-white hover:shadow-card-hover">
-                    <span className="inline-block rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">
-                      {c.tag}
-                    </span>
-                    <h3 className="mt-4 text-xl font-semibold text-stone-900 transition-colors group-hover:text-primary">
-                      {c.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-stone-600">
-                      {c.desc}
-                    </p>
-                  </article>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section
-          id="business"
-          className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 md:px-6 md:py-20"
-          aria-labelledby="business-title"
-        >
-          <div className="rounded-2xl bg-gradient-to-r from-stone-900 to-primary p-8 text-white shadow-card md:p-12">
-            <h2 id="business-title" className="text-2xl font-bold md:text-3xl">
-              Бизнесу
-            </h2>
-            <p className="mt-3 max-w-2xl text-white/85">
-              Разместите мероприятие, партнёрскую акцию или вакансию на
-              платформе. Здесь будет форма заявки — пока блок-заглушка с
-              контактами в подвале.
-            </p>
-            <a
-              href="#feedback"
-              className="mt-6 inline-flex rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-stone-900 transition hover:bg-accent/90"
-            >
-              Связаться с редакцией
-            </a>
-          </div>
-        </section>
-
-        <section
-          id="feedback"
-          className="scroll-mt-24 bg-stone-100/80 px-4 py-16 md:px-6 md:py-20"
-          aria-labelledby="feedback-title"
-        >
-          <div className="mx-auto max-w-6xl">
-            <h2
-              id="feedback-title"
-              className="text-center text-3xl font-bold tracking-tight text-stone-900 md:text-4xl"
-            >
-              Обращение
-            </h2>
-            <p className="mx-auto mt-2 max-w-xl text-center text-stone-600">
-              Задайте вопрос или оставьте предложение — мы передадим его
-              ответственным службам.
-            </p>
-            <div className="mt-10">
-              <FeedbackForm />
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-stone-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-14">
-          <div className="grid gap-10 md:grid-cols-3">
-            <div>
-              <p className="text-lg font-semibold text-primary">Эхо-Чернушки</p>
-              <p className="mt-2 text-sm text-stone-600">
-                Независимая городская платформа для жителей и гостей города.
-              </p>
-            </div>
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-stone-500">
-                Контакты
-              </p>
-              <ul className="mt-3 space-y-2 text-sm text-stone-700">
-                <li>
-                  <a
-                    href="mailto:hello@echo-chernushki.local"
-                    className="transition hover:text-primary"
-                  >
-                    hello@echo-chernushki.local
-                  </a>
-                </li>
-                <li>
-                  <a href="tel:+79000000000" className="transition hover:text-primary">
-                    +7 (900) 000-00-00
-                  </a>
-                </li>
-                <li className="text-stone-600">Чернушки, ул. Примерная, 1</li>
-              </ul>
-            </div>
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-stone-500">
-                Разделы
-              </p>
-              <ul className="mt-3 flex flex-col gap-2 text-sm">
-                <li>
-                  <a href="#afisha" className="text-stone-700 hover:text-primary">
-                    Афиша
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#communities"
-                    className="text-stone-700 hover:text-primary"
-                  >
-                    Сообщества
-                  </a>
-                </li>
-                <li>
-                  <a href="#business" className="text-stone-700 hover:text-primary">
-                    Бизнесу
-                  </a>
-                </li>
-                <li>
-                  <a href="#feedback" className="text-stone-700 hover:text-primary">
-                    Обращение
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <p className="mt-10 border-t border-stone-100 pt-8 text-center text-xs text-stone-500">
-            © {new Date().getFullYear()} Эхо-Чернушки. Все права защищены.
-          </p>
         </div>
-      </footer>
-    </>
+      </RevealSection>
+
+      <RevealSection className="bg-white">
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="text-3xl font-bold tracking-tight text-stone-900">Для каждого — своё Эхо</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {platformLinks.map(({ title, href, description, Icon }) => (
+              <Link
+                key={title}
+                href={href}
+                className="group rounded-2xl border border-stone-200 bg-stone-50 p-5 transition hover:-translate-y-1 hover:border-primary/30 hover:bg-white hover:shadow-card"
+              >
+                <div className="inline-flex rounded-xl bg-primary/10 p-2.5 text-primary transition group-hover:bg-primary/15">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-stone-900">{title}</h3>
+                <p className="mt-2 text-sm text-stone-600">{description}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </RevealSection>
+
+      <RevealSection>
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="text-3xl font-bold tracking-tight text-stone-900">Стань частью Эха</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {[
+              {
+                step: "1",
+                title: "Выбери раздел",
+                text: "Найди то, что тебе интересно",
+              },
+              {
+                step: "2",
+                title: "Присоединяйся",
+                text: "Стань участником клуба, волонтёром или мастером",
+              },
+              {
+                step: "3",
+                title: "Влияй на город",
+                text: "Предлагай идеи, участвуй в опросах, меняй Чернушку к лучшему",
+              },
+            ].map((item) => (
+              <article key={item.step} className="rounded-2xl bg-white p-6 shadow-card">
+                <p className="text-sm font-semibold text-accent">Шаг {item.step}</p>
+                <h3 className="mt-2 text-xl font-semibold text-stone-900">{item.title}</h3>
+                <p className="mt-2 text-sm text-stone-600">{item.text}</p>
+              </article>
+            ))}
+          </div>
+          <Link
+            href="/help"
+            className="mt-8 inline-flex rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary/90"
+          >
+            Начать
+          </Link>
+        </div>
+      </RevealSection>
+
+      <RevealSection className="bg-white">
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="text-3xl font-bold tracking-tight text-stone-900">Ближайшие мероприятия</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {eventCards.map((event) => (
+              <article key={event.title} className="rounded-2xl border border-stone-200 bg-stone-50 p-5 transition hover:-translate-y-1 hover:bg-white hover:shadow-card">
+                <p className="text-sm font-semibold text-accent">{event.date}</p>
+                <h3 className="mt-2 text-lg font-semibold text-stone-900">{event.title}</h3>
+                <p className="mt-2 text-sm text-stone-600">{event.place}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </RevealSection>
+    </main>
   );
 }
